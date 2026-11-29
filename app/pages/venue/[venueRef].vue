@@ -58,7 +58,7 @@ const errorMessage = computed(() =>
 );
 
 const seoTitle = computed(() =>
-  venueName.value ? `${venueName.value} — Pintchecker` : "Pintchecker",
+  venueName.value ? `${venueName.value} - Pintchecker` : "Pintchecker",
 );
 const seoDescription = computed(() =>
   venueName.value
