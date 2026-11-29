@@ -6,7 +6,7 @@ interface VenueSummary {
   address: { town: string; county: string; postcode: string; country: string };
 }
 
-const { data: venues } = await useFetch<VenueSummary[]>("/api/venues");
+const { data: venues } = await useFetch<VenueSummary[]>("/api/venues", { server: false, lazy: true });
 
 const query = ref("");
 const selectedVenueRef = ref<number | null>(null);
