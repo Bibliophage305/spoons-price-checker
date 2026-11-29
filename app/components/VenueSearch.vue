@@ -71,7 +71,7 @@ if (props.initialQuery) query.value = props.initialQuery;
         </svg>
         <input
           v-model="query"
-          type="text"
+          type="search"
           placeholder="Search by pub name, town or postcode…"
           autocomplete="off"
           spellcheck="false"
