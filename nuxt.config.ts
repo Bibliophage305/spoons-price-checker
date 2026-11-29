@@ -22,6 +22,7 @@ export default defineNuxtConfig({
     "nuxt-seo-utils",
     "nuxt-og-image",
     "@nuxt/fonts",
+    "@nuxt/icon",
   ],
   routeRules: {
     // ── API: venue list (barely changes) ──────────────────────────────

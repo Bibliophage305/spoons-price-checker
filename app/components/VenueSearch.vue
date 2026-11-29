@@ -49,26 +49,7 @@ if (props.initialQuery) query.value = props.initialQuery;
 
     <div class="relative w-full max-w-lg">
       <div class="relative flex items-center">
-        <svg
-          class="text-muted pointer-events-none absolute left-4 h-4 w-4 shrink-0"
-          viewBox="0 0 20 20"
-          fill="none"
-          aria-hidden="true"
-        >
-          <circle
-            cx="8.5"
-            cy="8.5"
-            r="5.5"
-            stroke="currentColor"
-            stroke-width="1.5"
-          />
-          <path
-            d="M13 13l3.5 3.5"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-          />
-        </svg>
+        <Icon name="material-symbols:search" class="text-muted pointer-events-none absolute left-4 h-4 w-4 shrink-0" />
         <input
           v-model="query"
           type="search"
