@@ -13,7 +13,7 @@ const selectedVenueRef = ref<number | null>(null);
 const showDropdown = ref(false);
 
 const filtered = computed(() => {
-  if (!query.value.trim() || !venues.value) return [];
+  if (!venues.value) return [];
   const q = query.value.toLowerCase();
   return venues.value
     .filter(
