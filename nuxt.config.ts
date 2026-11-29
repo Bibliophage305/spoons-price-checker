@@ -24,8 +24,34 @@ export default defineNuxtConfig({
     "@nuxt/fonts",
   ],
   routeRules: {
-    "/api/venues": { headers: { "cache-control": "public, s-maxage=43200, stale-while-revalidate=86400" } },
-    "/api/venues/**": { headers: { "cache-control": "public, s-maxage=3600, stale-while-revalidate=86400" } },
+    // ── API: venue list (barely changes) ──────────────────────────────
+    "/api/venues": {
+      headers: {
+        // Browsers: always revalidate (cheap, served from the edge)
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        // Cloudflare (and any other CDN between Vercel and the browser)
+        "CDN-Cache-Control": "public, max-age=43200, stale-while-revalidate=86400",
+        // Vercel only; stripped before it reaches the client
+        "Vercel-CDN-Cache-Control": "public, s-maxage=43200, stale-while-revalidate=86400",
+      },
+    },
+
+    // ── API: drinks per venue (prices matter more) ────────────────────
+    "/api/venues/**": {
+      headers: {
+        "Cache-Control": "public, max-age=0, must-revalidate",
+        // Cloudflare shorter than Vercel so stacked caches don't double the staleness
+        "CDN-Cache-Control": "public, max-age=900, stale-while-revalidate=86400",
+        "Vercel-CDN-Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      },
+    },
+
+    // ── Pages (SSR bypasses the API caches, so the HTML needs its own) ─
+    "/": { isr: 43200 },
+    "/about": { prerender: true }, // fully static, so no regeneration needed
+    "/venue/**": { isr: 3600 },
+
+    // ── Redirects ─────────────────────────────────────────────────────
     "/support": {
       redirect: {
         to: "https://buymeacoffee.com/bibliophage305",
