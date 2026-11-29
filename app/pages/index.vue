@@ -1,15 +1,4 @@
 <script setup lang="ts">
-import { type SortKey } from "~/types/drinks";
-// ── URL state ──────────────────────────────────────────────────────────────
-// venueRef lives in the query string (?v=532) so results are shareable.
-const route = useRoute();
-const router = useRouter();
-
-function getVenueRefFromRoute(): number | null {
-  const v = route.query.v;
-  const n = parseInt(Array.isArray(v) ? (v[0] ?? "") : (v ?? ""));
-  return isNaN(n) ? null : n;
-}
 
 // ── SEO ────────────────────────────────────────────────────────────────────
 useSeoMeta({
