@@ -10,12 +10,23 @@ interface VenueSummary {
 const route = useRoute();
 const venueRef = parseInt(route.params.venueRef as string);
 
-// Fetch the venue name from the cached summary list — edge-cached so near-instant.
-// This lets the page render immediately with the correct venue name.
+// Venue name + address come from the cached summary list. Awaited so the
+// server-rendered (and ISR-cached) HTML has the right title, OG tags and heading.
 const { data: venues } = await useFetch<VenueSummary[]>("/api/venues");
 const summary = computed(() =>
   venues.value?.find((v) => v.venueRef === venueRef),
 );
+
+// Unknown venue → real 404, so ISR/CDNs don't cache an error page as a 200.
+// Only when the list actually loaded; a failed list fetch shouldn't 404.
+if (isNaN(venueRef) || (venues.value && !summary.value)) {
+  throw createError({
+    statusCode: 404,
+    statusMessage: "Venue not found",
+    fatal: true,
+  });
+}
+
 const venueName = computed(() => summary.value?.name ?? "");
 const venueAddress = computed(() =>
   summary.value
@@ -23,37 +34,43 @@ const venueAddress = computed(() =>
     : "",
 );
 
-// Fetch drinks without await so the page renders immediately.
+// Drinks are fetched client-side only. A server-side fetch blocks the whole
+// render (awaited or not), so a cache miss would freeze the page while the
+// menu chain loads. The browser calls /api/venues/:ref, which is CDN-cached.
 const {
   data: result,
   status,
   error,
-} = useFetch<VenueResult>(`/api/venues/${venueRef}`);
+} = useFetch<VenueResult>(`/api/venues/${venueRef}`, {
+  server: false,
+  lazy: true,
+});
 
-const loading = computed(() => status.value === "pending");
+// With server: false, status is "idle" during SSR, so treat idle as loading
+// to render the spinner in the server HTML (and avoid a hydration mismatch).
+const loading = computed(
+  () => status.value === "pending" || status.value === "idle",
+);
 const errorMessage = computed(() =>
   error.value
     ? "Could not load drinks for this venue. It may be closed or have no menu available."
     : null,
 );
 
+const seoTitle = computed(() =>
+  venueName.value ? `${venueName.value} — Pintchecker` : "Pintchecker",
+);
+const seoDescription = computed(() =>
+  venueName.value
+    ? `Find the cheapest drinks at ${venueName.value}. Every drink ranked by cost per unit of alcohol.`
+    : "Find the cheapest drinks at any Wetherspoons. Every drink ranked by cost per unit of alcohol.",
+);
+
 useSeoMeta({
-  title: computed(() =>
-    venueName.value ? `${venueName.value} — Pintchecker` : "Pintchecker",
-  ),
-  description: computed(() =>
-    venueName.value
-      ? `Find the cheapest drinks at ${venueName.value}. Every drink ranked by cost per unit of alcohol.`
-      : "Find the cheapest drinks at any Wetherspoons. Every drink ranked by cost per unit of alcohol.",
-  ),
-  ogTitle: computed(() =>
-    venueName.value ? `${venueName.value} — Pintchecker` : "Pintchecker",
-  ),
-  ogDescription: computed(() =>
-    venueName.value
-      ? `Find the cheapest drinks at ${venueName.value}. Every drink ranked by cost per unit of alcohol.`
-      : "Find the cheapest drinks at any Wetherspoons. Every drink ranked by cost per unit of alcohol.",
-  ),
+  title: seoTitle,
+  description: seoDescription,
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
   ogUrl: `https://pintchecker.co.uk/venue/${venueRef}`,
 });
 useHead({
