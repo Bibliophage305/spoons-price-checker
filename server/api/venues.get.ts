@@ -1,9 +1,4 @@
-export default defineEventHandler(async (event) => {
-  setResponseHeader(
-    event,
-    "Cache-Control",
-    "public, max-age=3600, s-maxage=3600",
-  );
+export default defineEventHandler(async () => {
   const venueSummaries = await allVenues();
   return venueSummaries.map((v) => ({
     venueRef: v.venueRef,
