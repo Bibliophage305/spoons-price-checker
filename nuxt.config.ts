@@ -47,10 +47,7 @@ export default defineNuxtConfig({
       },
     },
 
-    // ── Pages (SSR bypasses the API caches, so the HTML needs its own) ─
-    "/": { isr: 43200 },
     "/about": { prerender: true }, // fully static, so no regeneration needed
-    "/venue/**": { isr: 3600 },
 
     // ── Redirects ─────────────────────────────────────────────────────
     "/support": {
