@@ -18,6 +18,7 @@ useHead({
       content: "black-translucent",
     },
     { name: "format-detection", content: "telephone=no" },
+    { name: "google-adsense-account", content: "ca-pub-5150261809463519" },
   ],
   link: [{ rel: "icon", href: "/favicon.ico" }],
 });
