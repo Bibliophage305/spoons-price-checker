@@ -23,7 +23,7 @@ logs
 .env.*
 !.env.example
 
-/app/generated/prisma
+prisma/generated
 
 # yarn stuff
 .pnp.*
