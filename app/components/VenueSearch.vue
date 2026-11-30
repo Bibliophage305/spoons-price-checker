@@ -1,21 +1,20 @@
 <script setup lang="ts">
-interface VenueSummary {
-  venueRef: number;
-  name: string;
-  isClosed: boolean;
-  address: { town: string; county: string; postcode: string; country: string };
-}
+import type { VenueSummary } from "~/types/drinks";
+// Allow parent to pre-fill the search box (e.g. on the venue page)
+const props = defineProps<{
+  venues: VenueSummary[];
+  initialQuery?: string;
+}>();
 
-const { data: venues } = await useFetch<VenueSummary[]>("/api/venues", { server: false, lazy: true });
+const query = ref(props.initialQuery ?? "");
 
-const query = ref("");
 const selectedVenueRef = ref<number | null>(null);
 const showDropdown = ref(false);
 
 const filtered = computed(() => {
-  if (!venues.value) return [];
+  if (!props.venues) return [];
   const q = query.value.toLowerCase();
-  return venues.value
+  return props.venues
     .filter(
       (v) =>
         v.name.toLowerCase().includes(q) ||
@@ -37,10 +36,6 @@ function onBlur() {
     showDropdown.value = false;
   }, 150);
 }
-
-// Allow parent to pre-fill the search box (e.g. on the venue page)
-const props = defineProps<{ initialQuery?: string }>();
-if (props.initialQuery) query.value = props.initialQuery;
 </script>
 
 <template>

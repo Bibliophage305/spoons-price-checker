@@ -1,18 +1,17 @@
 <script setup lang="ts">
-import { type VenueResult } from "~/types/drinks";
-
-interface VenueSummary {
-  venueRef: number;
-  name: string;
-  address: { town: string; postcode: string };
-}
+import type { VenueResult, VenueSummary } from "~/types/drinks";
 
 const route = useRoute();
 const venueRef = parseInt(route.params.venueRef as string);
 
 // Venue name + address come from the cached summary list. Awaited so the
 // server-rendered (and ISR-cached) HTML has the right title, OG tags and heading.
-const { data: venues } = await useFetch<VenueSummary[]>("/api/venues");
+const { data: venues } = await useFetch<VenueSummary[]>(
+  "/api/venues",
+  {
+    default: () => [],
+  },
+);
 const summary = computed(() =>
   venues.value?.find((v) => v.venueRef === venueRef),
 );
@@ -86,21 +85,13 @@ defineOgImage("PintChecker", {
 
 <template>
   <main class="min-h-dvh">
-    <VenueSearch :initialQuery="venueName" />
+    <VenueSearch :venues="venues ?? []" :initialQuery="venueName" />
 
-    <DrinkResults
-      :result="result ?? null"
-      :loading="loading"
-      :error="errorMessage"
-    >
+    <DrinkResults :result="result ?? null" :loading="loading" :error="errorMessage">
       <template #venue-name>
         <h2 class="font-display text-cream text-2xl leading-tight font-bold">
           {{ venueName }}
-          <span
-            v-if="venueAddress"
-            class="text-muted ml-1 text-lg font-normal text-nowrap"
-            >{{ venueAddress }}</span
-          >
+          <span v-if="venueAddress" class="text-muted ml-1 text-lg font-normal text-nowrap">{{ venueAddress }}</span>
         </h2>
       </template>
     </DrinkResults>

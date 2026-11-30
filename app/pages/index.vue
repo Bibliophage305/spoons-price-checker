@@ -1,5 +1,5 @@
 <script setup lang="ts">
-
+import type { VenueSummary } from "~/types/drinks";
 // ── SEO ────────────────────────────────────────────────────────────────────
 useSeoMeta({
   title: "Pintchecker - Find the cheapest pint at Wetherspoons",
@@ -26,10 +26,18 @@ defineOgImage(
     { key: "whatsapp", width: 800, height: 800 },
   ],
 );
+
+const { data: venues } = await useFetch<VenueSummary[]>(
+  "/api/venues",
+  {
+    default: () => [],
+  },
+);
+
 </script>
 
 <template>
   <main class="min-h-dvh">
-    <VenueSearch />
+    <VenueSearch :venues="venues" />
   </main>
 </template>

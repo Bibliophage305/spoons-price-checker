@@ -32,3 +32,10 @@ export interface VenueResult {
   drinks: Drink[];
   cachedAt: string | null;
 }
+
+export interface VenueSummary {
+  venueRef: number;
+  name: string;
+  isClosed: boolean;
+  address: { town: string; county: string; postcode: string; country: string };
+}
