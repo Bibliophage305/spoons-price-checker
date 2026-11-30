@@ -53,7 +53,7 @@ function onBlur() {
           :aria-expanded="showDropdown && filtered.length > 0" />
 
         <Icon v-if="query" type="button" aria-label="Clear search" name="material-symbols:close"
-          class="text-muted pointer-events-none absolute right-4 h-4 w-4 shrink-0" @mousedown.prevent
+          class="text-muted absolute right-4 h-4 w-4 shrink-0" @mousedown.prevent
           @click="query = ''; showDropdown = true" />
       </div>
 
