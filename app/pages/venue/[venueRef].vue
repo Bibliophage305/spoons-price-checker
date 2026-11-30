@@ -1,35 +1,29 @@
 <script setup lang="ts">
-import type { VenueResult, VenueSummary } from "~/types/drinks";
+import type { VenueResult } from "~/types/drinks";
 
 const route = useRoute();
 const venueRef = parseInt(route.params.venueRef as string);
 
 // Venue name + address come from the cached summary list. Awaited so the
 // server-rendered (and ISR-cached) HTML has the right title, OG tags and heading.
-const { data: venues } = await useFetch<VenueSummary[]>(
-  "/api/venues",
-  {
-    default: () => [],
-  },
-);
-const summary = computed(() =>
-  venues.value?.find((v) => v.venueRef === venueRef),
-);
+const { venues, ensure, refresh, failed } = useVenues();
+await ensure();
 
-// Unknown venue → real 404, so ISR/CDNs don't cache an error page as a 200.
-// Only when the list actually loaded; a failed list fetch shouldn't 404.
-if (isNaN(venueRef) || (venues.value && !summary.value)) {
-  throw createError({
-    statusCode: 404,
-    statusMessage: "Venue not found",
-    fatal: true,
-  });
+if (isNaN(venueRef)) throw createError({ statusCode: 404, fatal: true });
+
+let summary = venues.value?.find((v) => v.venueRef === venueRef);
+if (!summary && venues.value) {
+  await refresh(); // maybe a new pub opened since our copy
+  summary = venues.value?.find((v) => v.venueRef === venueRef);
+}
+if (!summary && !failed.value) {
+  throw createError({ statusCode: 404, statusMessage: "Venue not found", fatal: true });
 }
 
-const venueName = computed(() => summary.value?.name ?? "");
+const venueName = computed(() => summary?.name ?? "");
 const venueAddress = computed(() =>
-  summary.value
-    ? `${summary.value.address.town}, ${summary.value.address.postcode}`
+  summary
+    ? `${summary.address.town}, ${summary.address.postcode}`
     : "",
 );
 
