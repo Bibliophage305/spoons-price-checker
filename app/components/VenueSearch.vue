@@ -25,9 +25,6 @@ const filtered = computed(() => {
 });
 
 function selectVenue(venue: VenueSummary) {
-  query.value = venue.name;
-  selectedVenueRef.value = venue.venueRef;
-  showDropdown.value = false;
   navigateTo(`/venue/${venue.venueRef}`);
 }
 
