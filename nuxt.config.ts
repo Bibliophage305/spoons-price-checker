@@ -3,6 +3,13 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
+
+  sitemap: {
+    sources: [
+      '/api/__sitemap__/urls',
+    ],
+  },
+
   css: ["~/assets/css/main.css"],
   vite: {
     plugins: [tailwindcss()],
