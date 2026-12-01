@@ -84,7 +84,7 @@ export default defineNuxtConfig({
   $production: {
     scripts: {
       registry: {
-        clarity: {
+        googleTagManager: {
           trigger: "onNuxtReady",
         },
       },
