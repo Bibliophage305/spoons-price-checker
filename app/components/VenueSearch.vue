@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import Fuse from "fuse.js";
+
 import type { VenueSummary } from "~/types/drinks";
 // Allow parent to pre-fill the search box (e.g. on the venue page)
 const props = defineProps<{
@@ -11,17 +13,31 @@ const query = ref(props.initialQuery ?? "");
 const selectedVenueRef = ref<number | null>(null);
 const showDropdown = ref(false);
 
+const normalise = (s: string) =>
+  s.toLowerCase().replace(/['’]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ");
+
+const fuse = computed(() => {
+  const docs = (props.venues ?? []).map((venue: VenueSummary) => ({
+    venue,
+    search: normalise(
+      `${venue.name} ${venue.address.town} ${venue.address.postcode}`,
+    ),
+  }));
+  return new Fuse(docs, {
+    keys: ["search"],
+    threshold: 0.4,        // 0 = exact, 1 = match anything; tune this
+    ignoreLocation: true,
+    useExtendedSearch: true, // space-separated terms become AND
+  });
+});
+
 const filtered = computed(() => {
-  if (!props.venues) return [];
-  const q = query.value.toLowerCase();
-  return props.venues
-    .filter(
-      (v) =>
-        v.name.toLowerCase().includes(q) ||
-        v.address.town.toLowerCase().includes(q) ||
-        v.address.postcode.toLowerCase().includes(q),
-    )
-    .slice(0, 12);
+  const q = normalise(query.value).trim();
+  if (!q) return (props.venues ?? []).slice(0, 12);
+
+  return fuse.value
+    .search(q, { limit: 12 })
+    .map((r) => r.item.venue);
 });
 
 function selectVenue(venue: VenueSummary) {
