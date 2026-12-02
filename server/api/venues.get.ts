@@ -11,5 +11,9 @@ export default defineEventHandler(async () => {
       postcode: v.address.postcode,
       country: v.address.country.name,
     },
-  }));
+  })).sort((a, b) => {
+    const townComparison = a.address.town.localeCompare(b.address.town);
+    if (townComparison !== 0) return townComparison;
+    return a.name.localeCompare(b.name);
+  });
 });
